@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VolunteerHub</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav class="pub-nav">
+  <div class="pub-nav-inner">
+    <a href="{% url 'home' %}" class="pub-nav-brand">Volunteer<em>Hub</em></a>
+    <div class="pub-nav-links">
+      <a href="{% url 'home' %}" class="pub-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Beranda</a>
+      <a href="{% url 'event_list' %}" class="pub-nav-link {% if request.resolver_match.url_name == 'event_list' %}active{% endif %}">Event</a>
+      <a href="{% url 'organization_list' %}" class="pub-nav-link {% if request.resolver_match.url_name == 'organization_list' %}active{% endif %}">Organisasi</a>
+      <div class="pub-nav-divider"></div>
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'admin_dashboard' %}" class="btn-nav-masuk">Admin Panel</a>
+        {% elif user.profile.role == 'organizer' %}
+          <a href="{% url 'organizer_dashboard' %}" class="btn-nav-masuk">Dashboard</a>
+        {% else %}
+          <a href="{% url 'volunteer_dashboard' %}" class="btn-nav-masuk">Dashboard</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-nav-daftar" style="border:none;cursor:pointer;">Keluar</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn-nav-masuk">Masuk</a>
+        <a href="{% url 'register' %}" class="btn-nav-daftar">Daftar Gratis</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div style="max-width:1200px;margin:1rem auto;padding:0 2rem;">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer class="footer">
+  <div class="footer-container">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:3rem;margin-bottom:2rem;">
+      <div>
+        <a href="{% url 'home' %}" class="footer-brand-text">Volunteer<em>Hub</em></a>
+        <p class="footer-desc">Platform digital yang menghubungkan relawan dengan organisasi sosial untuk menciptakan dampak nyata bagi masyarakat Indonesia.</p>
+      </div>
+      <div>
+        <p class="footer-heading">Jelajahi</p>
+        <a href="{% url 'home' %}" class="footer-link">Beranda</a>
+        <a href="{% url 'event_list' %}" class="footer-link">Semua Event</a>
+        <a href="{% url 'organization_list' %}" class="footer-link">Organisasi</a>
+      </div>
+      <div>
+        <p class="footer-heading">Platform</p>
+        <a href="{% url 'register' %}" class="footer-link">Daftar sebagai Relawan</a>
+        <a href="{% url 'register' %}" class="footer-link">Daftar sebagai Organisasi</a>
+        <a href="{% url 'login' %}" class="footer-link">Masuk</a>
+      </div>
+      <div>
+        <p class="footer-heading">Kontak</p>
+        <p class="footer-link">📧 hello@volunteerhub.id</p>
+        <p class="footer-link">📱 +62 823 7043 7760</p>
+        <p class="footer-link">🏢 Aceh, Indonesia</p>
+      </div>
+    </div>
+    <hr class="footer-divider">
+    <div class="footer-bottom">
+      <span>© 2026 VolunteerHub. Semua hak dilindungi.</span>
+      <span>Dibuat dengan ❤️ untuk Indonesia</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

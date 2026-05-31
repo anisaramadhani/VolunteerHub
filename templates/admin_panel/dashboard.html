@@ -1,0 +1,109 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Selamat datang, {{ user.first_name|default:user.username }}! 👋{% endblock %}
+{% block topbar_right %}
+  <a href="{% url 'admin_event_create' %}" class="btn-add-main" style="font-size:0.82rem;">+ Buat Event</a>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Row 1 -->
+<div class="stat-cards" style="grid-template-columns:repeat(4,1fr);margin-bottom:1rem;">
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--lavender-light);">📌</div>
+    <div><div class="stat-card-num">{{ total_events }}</div><div class="stat-card-lbl">Total Event</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--mint-light);">✅</div>
+    <div><div class="stat-card-num">{{ total_open }}</div><div class="stat-card-lbl">Event Aktif</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--peach-light);">📋</div>
+    <div><div class="stat-card-num">{{ total_regs }}</div><div class="stat-card-lbl">Pendaftaran</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--pink-light);">🏢</div>
+    <div><div class="stat-card-num">{{ pending_orgs }}</div><div class="stat-card-lbl">Org. Belum Verif</div></div>
+  </div>
+</div>
+<div class="stat-cards" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.75rem;">
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--sky-light);">🙋</div>
+    <div><div class="stat-card-num">{{ total_volunteers }}</div><div class="stat-card-lbl">Total Relawan</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--mint-light);">🏢</div>
+    <div><div class="stat-card-num">{{ total_organizers }}</div><div class="stat-card-lbl">Total Penyelenggara</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--lavender-light);">🌐</div>
+    <div><div class="stat-card-num">{{ total_orgs }}</div><div class="stat-card-lbl">Total Organisasi</div></div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:1.5rem;">
+  <!-- Recent Events -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <span class="table-card-title">📌 Event Terbaru</span>
+      <a href="{% url 'admin_events' %}" style="font-size:0.8rem;color:var(--lavender);font-weight:700;text-decoration:none;">Lihat Semua →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Event</th><th>Status</th><th>Pendaftar</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% for event in recent_events %}
+          <tr>
+            <td>
+              <div class="td-primary">{{ event.title|truncatechars:38 }}</div>
+              <div class="td-secondary">🏢 {{ event.organization.name }}</div>
+            </td>
+            <td><span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span></td>
+            <td style="font-weight:700;font-size:0.875rem;">{{ event.registered_count }}/{{ event.max_volunteers }}</td>
+            <td>
+              <a href="{% url 'admin_event_edit' event.pk %}" class="btn-action btn-edit">Edit</a>
+              <a href="{% url 'admin_event_delete' event.pk %}" class="btn-action btn-delete" style="margin-left:0.25rem;" onclick="return confirm('Hapus event ini?')">Hapus</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--gray-600);">Belum ada event</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Registrations -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <span class="table-card-title">📋 Pendaftaran Terbaru</span>
+      <a href="{% url 'admin_registrations' %}" style="font-size:0.78rem;color:var(--lavender);font-weight:700;text-decoration:none;">Semua →</a>
+    </div>
+    {% for reg in recent_regs %}
+    <div style="padding:0.75rem 1.1rem;border-bottom:1px solid var(--gray-100);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div style="font-weight:700;font-size:0.82rem;">{{ reg.user.get_full_name|default:reg.user.username }}</div>
+          <div style="font-size:0.72rem;color:var(--gray-600);">{{ reg.event.title|truncatechars:30 }}</div>
+        </div>
+        <span class="badge badge-{{ reg.status }}" style="font-size:0.65rem;">{{ reg.get_status_display }}</span>
+      </div>
+    </div>
+    {% empty %}
+    <div style="padding:2rem;text-align:center;color:var(--gray-600);font-size:0.875rem;">Belum ada pendaftaran</div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="form-card" style="margin-top:1.5rem;">
+  <div class="form-card-title">⚡ Aksi Cepat</div>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a href="{% url 'admin_event_create' %}" class="btn-add-main">📌 Tambah Event</a>
+    <a href="{% url 'admin_org_create' %}" class="btn-add-main" style="background:var(--mint);">🏢 Tambah Organisasi</a>
+    <a href="{% url 'admin_categories' %}" class="btn-add-main" style="background:var(--peach);">🏷️ Kelola Kategori</a>
+    <a href="{% url 'admin_registrations' %}" class="btn-add-main" style="background:var(--sky);">📋 Tinjau Pendaftaran</a>
+    <a href="{% url 'admin_organizers' %}" class="btn-add-main" style="background:var(--pink);">✅ Verifikasi Org.</a>
+  </div>
+</div>
+{% endblock %}

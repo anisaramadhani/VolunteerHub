@@ -1,0 +1,100 @@
+{% extends 'volunteer/base.html' %}
+{% block title %}Dashboard Relawan{% endblock %}
+{% block page_title %}Dashboard Relawan{% endblock %}
+{% block page_subtitle %}Selamat datang, {{ user.first_name|default:user.username }}! 👋{% endblock %}
+{% block topbar_right %}
+  <a href="{% url 'event_list' %}" class="btn-add-main" style="font-size:0.82rem;">🔍 Cari Event</a>
+{% endblock %}
+
+{% block content %}
+<!-- STATS -->
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--lavender-light);">📋</div>
+    <div><div class="stat-card-num">{{ total }}</div><div class="stat-card-lbl">Total Daftar</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--mint-light);">✅</div>
+    <div><div class="stat-card-num">{{ approved }}</div><div class="stat-card-lbl">Diterima</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--yellow-light);">⏳</div>
+    <div><div class="stat-card-num">{{ pending }}</div><div class="stat-card-lbl">Menunggu</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon" style="background:var(--pink-light);">❌</div>
+    <div><div class="stat-card-num">{{ rejected }}</div><div class="stat-card-lbl">Ditolak</div></div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;">
+  <!-- Riwayat Pendaftaran -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <span class="table-card-title">📋 Pendaftaran Terbaru</span>
+      <a href="{% url 'volunteer_registrations' %}" style="font-size:0.8rem;color:var(--lavender);font-weight:700;text-decoration:none;">Lihat Semua →</a>
+    </div>
+    {% if registrations %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Event</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% for reg in registrations|slice:":6" %}
+          <tr>
+            <td>
+              <div class="td-primary">{{ reg.event.title|truncatechars:35 }}</div>
+              <div class="td-secondary">🏢 {{ reg.event.organization.name }}</div>
+            </td>
+            <td style="color:var(--gray-600);font-size:0.82rem;">{{ reg.registered_at|date:"d M Y" }}</td>
+            <td><span class="badge badge-{{ reg.status }}">{{ reg.get_status_display }}</span></td>
+            <td><a href="{% url 'event_detail' reg.event.pk %}" class="btn-action btn-view">Lihat</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🌱</div>
+      <div class="empty-title">Belum ada pendaftaran</div>
+      <div class="empty-desc">Cari event dan mulai perjalanan relawanmu!</div>
+      <a href="{% url 'event_list' %}" class="btn-add-main">Cari Event Sekarang</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+    <!-- Event Terbuka -->
+    <div class="table-card" style="margin-bottom:1rem;">
+      <div class="table-card-header">
+        <span class="table-card-title">🔥 Event Terbuka</span>
+        <a href="{% url 'event_list' %}" style="font-size:0.78rem;color:var(--lavender);font-weight:700;text-decoration:none;">Semua →</a>
+      </div>
+      {% for event in open_events %}
+      <div style="padding:0.875rem 1.1rem;border-bottom:1px solid var(--gray-100);">
+        <div style="font-weight:700;font-size:0.85rem;margin-bottom:0.2rem;">{{ event.title|truncatechars:32 }}</div>
+        <div style="font-size:0.75rem;color:var(--gray-600);margin-bottom:0.3rem;">📍 {{ event.location }}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.75rem;color:var(--mint);font-weight:700;">{{ event.slots_left }} slot tersisa</span>
+          <a href="{% url 'event_detail' event.pk %}" style="font-size:0.75rem;color:var(--lavender);font-weight:700;text-decoration:none;">Lihat →</a>
+        </div>
+      </div>
+      {% empty %}
+      <div style="padding:1.5rem;text-align:center;color:var(--gray-600);font-size:0.875rem;">Tidak ada event terbuka.</div>
+      {% endfor %}
+    </div>
+
+    <!-- Profil Singkat -->
+    <div class="form-card">
+      <div style="text-align:center;margin-bottom:1rem;">
+        <div class="profile-avatar-lg" style="margin:0 auto 0.75rem;">{{ user.first_name|first|default:user.username|first|upper }}</div>
+        <div style="font-weight:700;font-size:0.975rem;">{{ user.get_full_name|default:user.username }}</div>
+        <div style="font-size:0.78rem;color:var(--gray-600);">@{{ user.username }}</div>
+        <span class="badge badge-approved" style="margin-top:0.4rem;display:inline-flex;">🙋 Relawan</span>
+      </div>
+      <a href="{% url 'volunteer_profile' %}" class="btn-add-main" style="width:100%;justify-content:center;font-size:0.85rem;">Edit Profil</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

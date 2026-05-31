@@ -1,0 +1,21 @@
+{% extends 'organizer/base.html' %}
+{% block title %}Konfirmasi Hapus{% endblock %}
+{% block page_title %}Konfirmasi Hapus{% endblock %}
+{% block content %}
+<div class="form-card" style="max-width:480px;">
+  <div style="text-align:center;padding:1rem 0 1.5rem;">
+    <div style="font-size:3.5rem;margin-bottom:1rem;">🗑️</div>
+    <h3 style="font-weight:800;color:var(--dark);margin-bottom:0.5rem;">Hapus {{ object_name }}?</h3>
+    <p style="color:var(--gray-600);font-size:0.9rem;margin-bottom:0.25rem;">Kamu akan menghapus:</p>
+    <p style="font-weight:700;color:var(--dark);font-size:1rem;margin-bottom:1rem;">{{ object_title }}</p>
+    <div class="alert alert-error" style="text-align:left;">⚠️ Tindakan ini <strong>permanen</strong> dan tidak bisa dibatalkan.</div>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div style="display:flex;gap:0.875rem;">
+      <button type="submit" class="btn-action btn-delete" style="flex:1;padding:0.75rem;font-size:0.9rem;justify-content:center;">Ya, Hapus</button>
+      <a href="{% url 'organizer_events' %}" style="flex:1;background:var(--gray-200);color:var(--dark);padding:0.75rem;border-radius:var(--r-md);font-weight:700;text-decoration:none;font-size:0.9rem;text-align:center;display:flex;align-items:center;justify-content:center;">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

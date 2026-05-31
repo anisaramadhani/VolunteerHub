@@ -1,0 +1,65 @@
+{% extends 'public/base.html' %}
+{% block title %}Semua Event{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--lavender-light),var(--mint-light));padding:3rem 0 2rem;">
+  <div class="section-container">
+    <h1 style="font-family:'Lora',serif;font-size:2rem;font-weight:600;color:var(--dark);margin-bottom:0.4rem;">Semua Event Volunteer</h1>
+    <p style="color:var(--gray-600);">Temukan kesempatan untuk berkontribusi</p>
+    <form method="get" style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+      <input type="text" name="q" value="{{ request.GET.q }}" placeholder="🔍 Cari event..." class="form-input" style="max-width:260px;background:white;">
+      <select name="category" class="form-input" style="max-width:180px;background:white;">
+        <option value="">Semua Kategori</option>
+        {% for cat in categories %}<option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>{% endfor %}
+      </select>
+      <select name="status" class="form-input" style="max-width:180px;background:white;">
+        <option value="">Semua Status</option>
+        <option value="open" {% if request.GET.status == 'open' %}selected{% endif %}>Dibuka</option>
+        <option value="ongoing" {% if request.GET.status == 'ongoing' %}selected{% endif %}>Berlangsung</option>
+        <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>Ditutup</option>
+        <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Selesai</option>
+      </select>
+      <button type="submit" class="btn-primary" style="padding:0.5rem 1.25rem;font-size:0.875rem;">Cari</button>
+      {% if request.GET.q or request.GET.category or request.GET.status %}<a href="{% url 'event_list' %}" class="btn-outline" style="padding:0.5rem 1.25rem;font-size:0.875rem;">Reset</a>{% endif %}
+    </form>
+  </div>
+</div>
+<section class="section">
+  <div class="section-container">
+    <p style="color:var(--gray-600);margin-bottom:1.5rem;font-size:0.875rem;">Menampilkan <strong>{{ events.count }}</strong> event</p>
+    <div class="event-grid">
+      {% for event in events %}
+      <div class="event-card">
+        <div class="event-card-thumb">
+          {% if event.image %}<img src="{{ event.image.url }}" alt="{{ event.title }}">{% else %}{{ event.category.icon|default:'🌱' }}{% endif %}
+        </div>
+        <div class="event-card-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+            <div class="event-card-cat">{{ event.category.name|default:'Umum' }}</div>
+            <span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span>
+          </div>
+          <div class="event-card-title">{{ event.title }}</div>
+          <div class="event-card-org">🏢 {{ event.organization.name }}</div>
+          <div class="event-card-meta">📍 {{ event.location }}</div>
+          <div class="event-card-meta">📅 {{ event.start_date|date:"d M Y" }}</div>
+          <div class="event-card-meta">⏰ Deadline: {{ event.registration_deadline|date:"d M Y" }}</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:{% widthratio event.registered_count event.max_volunteers 100 %}%"></div></div>
+          <div class="event-card-footer">
+            <span class="event-card-slots {% if event.slots_left > 5 %}slots-ok{% elif event.slots_left > 0 %}slots-warn{% else %}slots-full{% endif %}">
+              👥 {{ event.registered_count }}/{{ event.max_volunteers }}
+            </span>
+            <a href="{% url 'event_detail' event.pk %}" class="btn-card-detail">Lihat Detail</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div style="grid-column:1/-1;text-align:center;padding:4rem;">
+        <div style="font-size:3.5rem;margin-bottom:1rem;">🔍</div>
+        <h3 style="font-weight:700;color:var(--dark);margin-bottom:0.4rem;">Event tidak ditemukan</h3>
+        <p style="color:var(--gray-600);">Coba ubah filter pencarian kamu</p>
+        <a href="{% url 'event_list' %}" class="btn-primary" style="margin-top:1rem;display:inline-flex;">Lihat Semua Event</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk - VolunteerHub</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-box">
+    <a href="{% url 'home' %}" class="auth-logo">Volunteer<em>Hub</em></a>
+    <h2 class="auth-title">Selamat Datang 👋</h2>
+    <p class="auth-sub">Masuk ke akunmu untuk melanjutkan</p>
+
+    {% if messages %}{% for m in messages %}<div class="alert alert-error">{{ m }}</div>{% endfor %}{% endif %}
+
+    <!-- Pilih Role -->
+    <p style="font-size:0.75rem;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem;">Masuk sebagai</p>
+    <div class="role-cards" style="margin-bottom:1.25rem;">
+      <div class="role-card selected-volunteer" id="card-volunteer" onclick="selectRole('volunteer')">
+        <div class="role-card-icon">🙋</div>
+        <div class="role-card-name">Relawan</div>
+      </div>
+      <div class="role-card" id="card-organizer" onclick="selectRole('organizer')">
+        <div class="role-card-icon">🏢</div>
+        <div class="role-card-name">Penyelenggara</div>
+      </div>
+      <div class="role-card" id="card-admin" onclick="selectRole('admin')">
+        <div class="role-card-icon">🔧</div>
+        <div class="role-card-name">Admin</div>
+      </div>
+    </div>
+    <div id="admin-note" style="display:none;" class="alert alert-warning">🔒 Akun admin dibuat oleh sistem. Masukkan kredensial admin.</div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" required autofocus class="form-input" placeholder="Masukkan username">
+      </div>
+      <div class="form-group" style="margin-bottom:1.25rem;">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" required class="form-input" placeholder="Masukkan password">
+      </div>
+      <button type="submit" class="btn-submit">Masuk →</button>
+    </form>
+
+    <p id="reg-link" style="text-align:center;margin-top:1.25rem;font-size:0.875rem;color:var(--gray-600);">
+      Belum punya akun? <a href="{% url 'register' %}" style="color:var(--lavender);font-weight:700;text-decoration:none;">Daftar sekarang</a>
+    </p>
+    <p id="admin-reg-note" style="display:none;text-align:center;margin-top:1.25rem;font-size:0.8rem;color:var(--gray-400);">Akun admin hanya dibuat oleh sistem</p>
+  </div>
+</div>
+<script>
+function selectRole(role) {
+  ['volunteer','organizer','admin'].forEach(r => {
+    const c = document.getElementById('card-'+r);
+    c.className = 'role-card' + (r===role ? ' selected-'+r : '');
+  });
+  document.getElementById('admin-note').style.display = role==='admin'?'flex':'none';
+  document.getElementById('reg-link').style.display = role==='admin'?'none':'block';
+  document.getElementById('admin-reg-note').style.display = role==='admin'?'block':'none';
+}
+</script>
+</body>
+</html>

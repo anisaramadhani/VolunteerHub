@@ -1,0 +1,44 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Organisasi{% endblock %}
+{% block page_title %}Kelola Organisasi{% endblock %}
+{% block page_subtitle %}Semua organisasi yang terdaftar{% endblock %}
+{% block topbar_right %}<a href="{% url 'admin_org_create' %}" class="btn-add-main">+ Tambah Organisasi</a>{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-card-header"><span class="table-card-title">🏢 Daftar Organisasi ({{ organizations.count }})</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Organisasi</th><th>Email</th><th>Event</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for org in organizations %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              {% if org.logo %}<img src="{{ org.logo.url }}" style="width:40px;height:40px;border-radius:var(--r-sm);object-fit:cover;">
+              {% else %}<div style="width:40px;height:40px;border-radius:var(--r-sm);background:var(--mint-light);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🏢</div>{% endif %}
+              <div>
+                <div class="td-primary">{{ org.name }}</div>
+                <div class="td-secondary">{{ org.address|truncatechars:30|default:'-' }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:0.875rem;">{{ org.email }}</td>
+          <td style="font-weight:700;font-size:0.875rem;">{{ org.events.count }}</td>
+          <td>
+            {% if org.is_verified %}<span class="badge badge-verified">✅ Terverifikasi</span>
+            {% else %}<span class="badge badge-unverified">⏳ Belum Verif</span>{% endif %}
+          </td>
+          <td>
+            <a href="{% url 'admin_org_verify' org.pk %}" class="btn-action {% if org.is_verified %}btn-reject{% else %}btn-approve{% endif %}">{% if org.is_verified %}❌ Batal Verif{% else %}✅ Verifikasi{% endif %}</a>
+            <a href="{% url 'admin_org_edit' org.pk %}" class="btn-action btn-edit" style="margin-left:0.25rem;">Edit</a>
+            <a href="{% url 'admin_org_delete' org.pk %}" class="btn-action btn-delete" style="margin-left:0.25rem;" onclick="return confirm('Hapus organisasi ini?')">Hapus</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">🏢</div><div class="empty-title">Belum ada organisasi</div></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

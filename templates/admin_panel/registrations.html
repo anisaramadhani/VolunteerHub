@@ -1,0 +1,59 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Pendaftaran{% endblock %}
+{% block page_title %}Kelola Pendaftaran{% endblock %}
+{% block page_subtitle %}Semua pendaftaran relawan{% endblock %}
+{% block content %}
+<div class="form-card" style="margin-bottom:1.25rem;">
+  <form method="get" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end;">
+    <div><label class="form-label">Filter Status</label>
+      <select name="status" class="form-input" style="min-width:160px;">
+        <option value="">Semua</option>
+        <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>⏳ Menunggu</option>
+        <option value="approved" {% if request.GET.status == 'approved' %}selected{% endif %}>✅ Diterima</option>
+        <option value="rejected" {% if request.GET.status == 'rejected' %}selected{% endif %}>❌ Ditolak</option>
+        <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>🚫 Dibatalkan</option>
+      </select>
+    </div>
+    <div><label class="form-label">Filter Event</label>
+      <select name="event" class="form-input" style="min-width:200px;">
+        <option value="">Semua Event</option>
+        {% for ev in events %}<option value="{{ ev.pk }}" {% if request.GET.event == ev.pk|stringformat:"s" %}selected{% endif %}>{{ ev.title|truncatechars:35 }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-add-main">Filter</button>
+    {% if request.GET.status or request.GET.event %}<a href="{% url 'admin_registrations' %}" style="color:var(--lavender);font-weight:700;text-decoration:none;padding:0.5rem 0;font-size:0.875rem;">Reset</a>{% endif %}
+  </form>
+</div>
+<div class="table-card">
+  <div class="table-card-header"><span class="table-card-title">📋 Daftar Pendaftaran ({{ registrations.count }})</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Relawan</th><th>Event</th><th>No. HP</th><th>Motivasi</th><th>Tgl Daftar</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td><div class="td-primary">{{ reg.user.get_full_name|default:reg.user.username }}</div><div class="td-secondary">{{ reg.user.email }}</div></td>
+          <td><div style="font-size:0.875rem;font-weight:600;">{{ reg.event.title|truncatechars:28 }}</div><div class="td-secondary">🏢 {{ reg.event.organization.name|truncatechars:20 }}</div></td>
+          <td style="font-size:0.875rem;">{{ reg.phone }}</td>
+          <td style="font-size:0.8rem;color:var(--gray-600);max-width:150px;">{{ reg.motivation|truncatechars:50 }}</td>
+          <td style="font-size:0.8rem;color:var(--gray-600);">{{ reg.registered_at|date:"d M Y" }}</td>
+          <td><span class="badge badge-{{ reg.status }}">{{ reg.get_status_display }}</span></td>
+          <td>
+            {% if reg.status == 'pending' %}
+              <a href="{% url 'admin_reg_update' reg.pk 'approved' %}" class="btn-action btn-approve">✅</a>
+              <a href="{% url 'admin_reg_update' reg.pk 'rejected' %}" class="btn-action btn-reject" style="margin-left:0.25rem;">❌</a>
+            {% elif reg.status == 'approved' %}
+              <a href="{% url 'admin_reg_update' reg.pk 'rejected' %}" class="btn-action btn-reject">❌ Tolak</a>
+            {% elif reg.status == 'rejected' %}
+              <a href="{% url 'admin_reg_update' reg.pk 'approved' %}" class="btn-action btn-approve">✅ Terima</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Belum ada pendaftaran</div></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

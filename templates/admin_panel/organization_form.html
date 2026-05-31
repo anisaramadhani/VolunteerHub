@@ -1,0 +1,27 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}{% if org %}Edit Organisasi{% else %}Tambah Organisasi{% endif %}{% endblock %}
+{% block page_title %}{% if org %}Edit Organisasi{% else %}Tambah Organisasi{% endif %}{% endblock %}
+{% block content %}
+<div class="form-card" style="max-width:700px;">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.875rem;">
+      <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Nama Organisasi *</label><input type="text" name="name" required class="form-input" value="{{ org.name|default:'' }}"></div>
+      <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Deskripsi *</label><textarea name="description" required class="form-input" rows="4">{{ org.description|default:'' }}</textarea></div>
+      <div class="form-group"><label class="form-label">Email *</label><input type="email" name="email" required class="form-input" value="{{ org.email|default:'' }}"></div>
+      <div class="form-group"><label class="form-label">Telepon</label><input type="text" name="phone" class="form-input" value="{{ org.phone|default:'' }}" placeholder="08xxxxxxxxxx"></div>
+      <div class="form-group"><label class="form-label">Website</label><input type="url" name="website" class="form-input" value="{{ org.website|default:'' }}" placeholder="https://website.com"></div>
+      <div class="form-group"><label class="form-label">Logo</label><input type="file" name="logo" class="form-input" accept="image/*">{% if org and org.logo %}<p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.25rem;">✅ Logo sudah ada</p>{% endif %}</div>
+      <div class="form-group" style="grid-column:1/-1;"><label class="form-label">Alamat</label><textarea name="address" class="form-input" rows="2">{{ org.address|default:'' }}</textarea></div>
+      <div class="form-group" style="display:flex;align-items:center;gap:1.5rem;padding-top:0.5rem;">
+        <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-weight:600;font-size:0.875rem;"><input type="checkbox" name="is_verified" {% if org and org.is_verified %}checked{% endif %} style="width:16px;height:16px;accent-color:var(--lavender);"> Terverifikasi</label>
+        <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-weight:600;font-size:0.875rem;"><input type="checkbox" name="is_active" {% if not org or org.is_active %}checked{% endif %} style="width:16px;height:16px;accent-color:var(--mint);"> Aktif</label>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.875rem;margin-top:1rem;">
+      <button type="submit" class="btn-add-main" style="font-size:0.95rem;padding:0.65rem 1.75rem;">{% if org %}💾 Simpan{% else %}✅ Tambah{% endif %}</button>
+      <a href="{% url 'admin_organizations' %}" style="background:var(--gray-200);color:var(--dark);padding:0.65rem 1.5rem;border-radius:var(--r-full);font-weight:700;text-decoration:none;font-size:0.9rem;display:flex;align-items:center;">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

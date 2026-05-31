@@ -1,0 +1,28 @@
+{% extends 'public/base.html' %}
+{% block title %}Daftar Event{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:3rem 2rem;">
+  <div class="form-card" style="max-width:560px;width:100%;">
+    <a href="{% url 'event_detail' event.pk %}" style="color:var(--lavender);font-weight:700;text-decoration:none;font-size:0.875rem;">← Kembali ke Detail Event</a>
+    <h2 style="font-family:'Lora',serif;font-size:1.5rem;font-weight:600;color:var(--dark);margin:1rem 0 0.25rem;">Daftar Jadi Relawan</h2>
+    <p style="color:var(--gray-600);font-size:0.875rem;margin-bottom:1.5rem;">📌 {{ event.title }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Nomor HP *</label>
+        <input type="text" name="phone" required class="form-input" placeholder="08xxxxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Motivasi Kamu *</label>
+        <textarea name="motivation" required class="form-input" rows="4" placeholder="Mengapa kamu ingin bergabung sebagai relawan di event ini?"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:1.5rem;">
+        <label class="form-label">Keahlian / Skill</label>
+        <textarea name="skills" class="form-input" rows="2" placeholder="Contoh: mengajar, desain grafis, coding (opsional)"></textarea>
+      </div>
+      <button type="submit" class="btn-submit">Kirim Pendaftaran</button>
+      <p style="text-align:center;font-size:0.78rem;color:var(--gray-400);margin-top:0.75rem;">Pendaftaran akan ditinjau oleh penyelenggara event</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

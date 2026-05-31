@@ -1,0 +1,43 @@
+{% extends 'organizer/base.html' %}
+{% block title %}Kelola Event{% endblock %}
+{% block page_title %}Kelola Event{% endblock %}
+{% block page_subtitle %}Buat dan kelola event organisasi kamu{% endblock %}
+{% block topbar_right %}
+  <a href="{% url 'organizer_event_create' %}" class="btn-add-main btn-add-mint">+ Buat Event Baru</a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-card-header">
+    <span class="table-card-title">📌 Semua Event ({{ events.count }})</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Event</th><th>Kategori</th><th>Status</th><th>Pendaftar</th><th>Deadline</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>
+            <div class="td-primary">{{ event.title }}</div>
+            <div class="td-secondary">📍 {{ event.location }}</div>
+          </td>
+          <td style="font-size:0.875rem;">{{ event.category.icon|default:'' }} {{ event.category.name|default:'-' }}</td>
+          <td><span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span></td>
+          <td>
+            <div style="font-weight:700;font-size:0.875rem;">{{ event.registered_count }}/{{ event.max_volunteers }}</div>
+            <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:{% widthratio event.registered_count event.max_volunteers 100 %}%"></div></div>
+          </td>
+          <td style="font-size:0.8rem;color:var(--gray-600);">{{ event.registration_deadline|date:"d M Y" }}</td>
+          <td>
+            <a href="{% url 'organizer_event_edit' event.pk %}" class="btn-action btn-edit">Edit</a>
+            <a href="{% url 'event_detail' event.pk %}" class="btn-action btn-view" style="margin-left:0.25rem;">Lihat</a>
+            <a href="{% url 'organizer_event_delete' event.pk %}" class="btn-action btn-delete" style="margin-left:0.25rem;" onclick="return confirm('Hapus event ini?')">Hapus</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📌</div><div class="empty-title">Belum ada event</div><a href="{% url 'organizer_event_create' %}" class="btn-add-main btn-add-mint" style="margin-top:0.75rem;display:inline-flex;">+ Buat Event</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

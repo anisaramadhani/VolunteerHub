@@ -1,0 +1,133 @@
+{% extends 'public/base.html' %}
+{% load static %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;">
+      <div>
+        <div class="hero-tag">PLATFORM RELAWAN INDONESIA</div>
+        <h1 class="hero-title">Jadi Relawan,<br>Ubah <em>Dunia</em><br>Lebih Baik</h1>
+        <p class="hero-desc">Temukan ratusan kegiatan sosial yang sesuai minatmu. Bergabung bersama ribuan relawan dan buat dampak nyata bagi masyarakat Indonesia.</p>
+        <div class="hero-btns">
+          <a href="{% url 'event_list' %}" class="btn-primary">Temukan Event 🔍</a>
+          <a href="{% url 'register' %}" class="btn-outline">Daftar Gratis</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat-grid">
+          <div class="hero-stat-item" style="background:var(--lavender-light);">
+            <div class="hero-stat-num" style="color:var(--lavender);">{{ total_events }}+</div>
+            <div class="hero-stat-lbl">Event Aktif</div>
+          </div>
+          <div class="hero-stat-item" style="background:var(--mint-light);">
+            <div class="hero-stat-num" style="color:var(--mint);">{{ total_volunteers }}+</div>
+            <div class="hero-stat-lbl">Relawan</div>
+          </div>
+          <div class="hero-stat-item" style="background:var(--peach-light);">
+            <div class="hero-stat-num" style="color:var(--peach);">{{ total_orgs }}+</div>
+            <div class="hero-stat-lbl">Organisasi</div>
+          </div>
+          <div class="hero-stat-item" style="background:var(--pink-light);">
+            <div class="hero-stat-num" style="color:var(--pink);">34</div>
+            <div class="hero-stat-lbl">Provinsi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KATEGORI -->
+<section style="background:white;padding:3rem 0;">
+  <div class="section-container">
+    <div class="cat-chips" style="justify-content:center;">
+      <a href="{% url 'event_list' %}" class="cat-chip active">🌟 Semua</a>
+      {% for cat in categories %}
+        <a href="{% url 'event_list' %}?category={{ cat.id }}" class="cat-chip">{{ cat.icon }} {{ cat.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- EVENT TERBARU -->
+<section class="section" style="background:var(--bg);">
+  <div class="section-container">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;">
+      <div class="section-header" style="margin-bottom:0;">
+        <h2 class="section-title">Event Terbaru</h2>
+        <p class="section-desc">Jangan sampai ketinggalan kesempatan menjadi relawan</p>
+      </div>
+      <a href="{% url 'event_list' %}" class="btn-primary" style="padding:0.55rem 1.25rem;font-size:0.85rem;">Lihat Semua →</a>
+    </div>
+    <div class="event-grid">
+      {% for event in featured_events %}
+      <div class="event-card">
+        <div class="event-card-thumb">
+          {% if event.image %}<img src="{{ event.image.url }}" alt="{{ event.title }}">{% else %}{{ event.category.icon|default:'🌱' }}{% endif %}
+        </div>
+        <div class="event-card-body">
+          <div class="event-card-cat">{{ event.category.name|default:'Umum' }}</div>
+          <div class="event-card-title">{{ event.title }}</div>
+          <div class="event-card-org">🏢 {{ event.organization.name }}</div>
+          <div class="event-card-meta">📍 {{ event.location }}</div>
+          <div class="event-card-meta">📅 {{ event.start_date|date:"d M Y" }}</div>
+          <div class="event-card-footer">
+            <span class="event-card-slots {% if event.slots_left > 5 %}slots-ok{% elif event.slots_left > 0 %}slots-warn{% else %}slots-full{% endif %}">
+              {% if event.slots_left > 0 %}👥 {{ event.slots_left }} slot{% else %}❌ Penuh{% endif %}
+            </span>
+            <a href="{% url 'event_detail' event.pk %}" class="btn-card-detail">Lihat Detail</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--gray-600);">Belum ada event. Admin akan segera menambahkan!</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CARA BERGABUNG -->
+<section class="section" style="background:white;">
+  <div class="section-container">
+    <div class="section-header" style="text-align:center;">
+      <h2 class="section-title">Cara Bergabung</h2>
+      <p class="section-desc">Mulai perjalananmu dalam 3 langkah mudah</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2rem;">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon" style="background:var(--lavender-light);">🔍</div>
+        <div class="step-title">Temukan Event</div>
+        <div class="step-desc">Jelajahi ratusan event volunteer. Filter berdasarkan kategori, lokasi, atau tanggal.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon" style="background:var(--mint-light);">✍️</div>
+        <div class="step-title">Daftar & Apply</div>
+        <div class="step-desc">Buat akun gratis, pilih event yang diminati, dan isi formulir pendaftaran.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon" style="background:var(--peach-light);">🎉</div>
+        <div class="step-title">Mulai Berkontribusi</div>
+        <div class="step-desc">Tunggu konfirmasi, lalu hadir dan buat perbedaan nyata bagi masyarakat!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-container">
+    <h2 class="cta-title">Siap Jadi Relawan?</h2>
+    <p class="cta-desc">Bergabung dengan ribuan relawan yang sudah membuat dampak positif di seluruh Indonesia.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{% url 'register' %}" class="btn-cta-white">Mulai Sekarang</a>
+      <a href="{% url 'event_list' %}" class="btn-cta-outline">Lihat Event</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

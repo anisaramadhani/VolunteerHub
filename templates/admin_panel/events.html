@@ -1,0 +1,62 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kelola Event{% endblock %}
+{% block page_title %}Kelola Event{% endblock %}
+{% block page_subtitle %}Semua event di platform{% endblock %}
+{% block topbar_right %}
+  {% if not request.user.is_staff %}
+    <a href="{% url 'admin_event_create' %}" class="btn-add-main">+ Tambah Event</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+<div class="form-card" style="margin-bottom:1.25rem;">
+  <form method="get" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end;">
+    <div><label class="form-label">Cari</label><input type="text" name="q" value="{{ request.GET.q }}" class="form-input" placeholder="Judul event..." style="min-width:220px;"></div>
+    <div><label class="form-label">Status</label>
+      <select name="status" class="form-input" style="min-width:160px;">
+        <option value="">Semua</option>
+        <option value="open" {% if request.GET.status == 'open' %}selected{% endif %}>Dibuka</option>
+        <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>Ditutup</option>
+        <option value="ongoing" {% if request.GET.status == 'ongoing' %}selected{% endif %}>Berlangsung</option>
+        <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Selesai</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-add-main">Filter</button>
+    {% if request.GET.q or request.GET.status %}<a href="{% url 'admin_events' %}" style="color:var(--lavender);font-weight:700;text-decoration:none;padding:0.5rem 0;font-size:0.875rem;">Reset</a>{% endif %}
+  </form>
+</div>
+<div class="table-card">
+  <div class="table-card-header">
+    <span class="table-card-title">📌 Daftar Event ({{ events.count }})</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Event</th><th>Organisasi</th><th>Status</th><th>Pendaftar</th><th>Deadline</th><th>Publik</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for ev in events %}
+        <tr>
+          <td>
+            <div class="td-primary">{{ ev.title|truncatechars:35 }}</div>
+            <div class="td-secondary">📍 {{ ev.location }}</div>
+          </td>
+          <td style="font-size:0.875rem;">{{ ev.organization.name|truncatechars:25 }}</td>
+          <td><span class="badge badge-{{ ev.status }}">{{ ev.get_status_display }}</span></td>
+          <td>
+            <div style="font-weight:700;font-size:0.875rem;">{{ ev.registered_count }}/{{ ev.max_volunteers }}</div>
+            <div class="progress-bar" style="width:70px;"><div class="progress-fill" style="width:{% widthratio ev.registered_count ev.max_volunteers 100 %}%"></div></div>
+          </td>
+          <td style="font-size:0.8rem;color:var(--gray-600);">{{ ev.registration_deadline|date:"d M Y" }}</td>
+          <td>{% if ev.is_published %}<span class="badge badge-approved">✅ Ya</span>{% else %}<span class="badge badge-rejected">❌ Tidak</span>{% endif %}</td>
+          <td>
+            <a href="{% url 'admin_event_edit' ev.pk %}" class="btn-action btn-edit">Edit</a>
+            <a href="{% url 'event_detail' ev.pk %}" class="btn-action btn-view" style="margin-left:0.25rem;">Lihat</a>
+            <a href="{% url 'admin_event_delete' ev.pk %}" class="btn-action btn-delete" style="margin-left:0.25rem;" onclick="return confirm('Hapus event ini?')">Hapus</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📌</div><div class="empty-title">Belum ada event</div><a href="{% url 'admin_event_create' %}" class="btn-add-main" style="margin-top:0.75rem;display:inline-flex;">+ Tambah Event</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

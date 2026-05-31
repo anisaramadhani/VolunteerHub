@@ -1,0 +1,52 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Penyelenggara{% endblock %}
+{% block page_title %}Kelola Penyelenggara{% endblock %}
+{% block page_subtitle %}Semua pengguna dengan role penyelenggara{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-card-header"><span class="table-card-title">🏢 Daftar Penyelenggara ({{ profiles.count }})</span></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Pengguna</th><th>Organisasi</th><th>Email</th><th>Total Event</th><th>Status Org</th><th>Bergabung</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for prof in profiles %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--mint-light);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--mint);font-size:0.95rem;flex-shrink:0;">{{ prof.user.username|first|upper }}</div>
+              <div><div class="td-primary">{{ prof.user.get_full_name|default:prof.user.username }}</div><div class="td-secondary">@{{ prof.user.username }}</div></div>
+            </div>
+          </td>
+          <td>
+            {% if prof.user.organization %}
+              <div style="font-weight:600;font-size:0.875rem;">{{ prof.user.organization.name }}</div>
+            {% else %}<span style="color:var(--gray-400);font-size:0.82rem;">Belum ada org</span>{% endif %}
+          </td>
+          <td style="font-size:0.875rem;">{{ prof.user.email }}</td>
+          <td style="font-weight:700;font-size:0.875rem;">{% if prof.user.organization %}{{ prof.user.organization.events.count }}{% else %}-{% endif %}</td>
+          <td>
+            {% if prof.user.organization %}
+              {% if prof.user.organization.is_verified %}<span class="badge badge-verified">✅ Terverifikasi</span>
+              {% else %}<span class="badge badge-unverified">⏳ Belum Verif</span>{% endif %}
+            {% else %}<span style="color:var(--gray-400);font-size:0.82rem;">-</span>{% endif %}
+          </td>
+          <td style="font-size:0.8rem;color:var(--gray-600);">{{ prof.user.date_joined|date:"d M Y" }}</td>
+          <td>
+            {% if prof.user.organization %}
+              <a href="{% url 'admin_org_verify' prof.user.organization.pk %}" class="btn-action {% if prof.user.organization.is_verified %}btn-reject{% else %}btn-approve{% endif %}">
+                {% if prof.user.organization.is_verified %}❌ Batal{% else %}✅ Verif{% endif %}
+              </a>
+            {% endif %}
+            <a href="{% url 'admin_toggle_ban' prof.pk %}" class="btn-action {% if prof.is_banned %}btn-approve{% else %}btn-ban{% endif %}" style="margin-left:0.25rem;" onclick="return confirm('{% if prof.is_banned %}Aktifkan{% else %}Blokir{% endif %} pengguna ini?')">
+              {% if prof.is_banned %}✅{% else %}🚫{% endif %}
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🏢</div><div class="empty-title">Belum ada penyelenggara</div></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

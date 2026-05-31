@@ -1,0 +1,53 @@
+{% extends 'volunteer/base.html' %}
+{% block title %}Pendaftaran Saya{% endblock %}
+{% block page_title %}Pendaftaran Saya{% endblock %}
+{% block page_subtitle %}Semua event yang kamu daftarkan{% endblock %}
+{% block content %}
+<div class="form-card" style="margin-bottom:1.25rem;">
+  <form method="get" style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
+    <div>
+      <label class="form-label">Filter Status</label>
+      <select name="status" class="form-input" style="min-width:160px;">
+        <option value="">Semua Status</option>
+        <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>⏳ Menunggu</option>
+        <option value="approved" {% if request.GET.status == 'approved' %}selected{% endif %}>✅ Diterima</option>
+        <option value="rejected" {% if request.GET.status == 'rejected' %}selected{% endif %}>❌ Ditolak</option>
+        <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>🚫 Dibatalkan</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-add-main">Filter</button>
+    {% if request.GET.status %}<a href="{% url 'volunteer_registrations' %}" style="color:var(--lavender);font-weight:700;text-decoration:none;font-size:0.875rem;padding:0.5rem 0;">Reset</a>{% endif %}
+  </form>
+</div>
+<div class="table-card">
+  <div class="table-card-header">
+    <span class="table-card-title">📋 Daftar Pendaftaran ({{ registrations.count }})</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Event</th><th>Penyelenggara</th><th>Tgl Daftar</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+        {% for reg in registrations %}
+        <tr>
+          <td>
+            <div class="td-primary">{{ reg.event.title }}</div>
+            <div class="td-secondary">📍 {{ reg.event.location }} · {{ reg.event.start_date|date:"d M Y" }}</div>
+          </td>
+          <td style="font-size:0.875rem;">{{ reg.event.organization.name }}</td>
+          <td style="font-size:0.82rem;color:var(--gray-600);">{{ reg.registered_at|date:"d M Y" }}</td>
+          <td><span class="badge badge-{{ reg.status }}">{{ reg.get_status_display }}</span></td>
+          <td>
+            <a href="{% url 'event_detail' reg.event.pk %}" class="btn-action btn-view">Lihat</a>
+            {% if reg.status == 'pending' %}
+            <a href="{% url 'volunteer_cancel' reg.pk %}" class="btn-action btn-reject" style="margin-left:0.3rem;" onclick="return confirm('Batalkan pendaftaran ini?')">Batal</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Belum ada pendaftaran</div><a href="{% url 'event_list' %}" class="btn-add-main" style="margin-top:0.75rem;display:inline-flex;">Cari Event</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

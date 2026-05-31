@@ -1,0 +1,140 @@
+{% extends 'public/base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--lavender-light),var(--mint-light));padding:1.5rem 0;">
+  <div class="section-container">
+    <a href="{% url 'event_list' %}" style="color:var(--lavender);font-weight:700;text-decoration:none;font-size:0.875rem;">← Kembali ke Daftar Event</a>
+  </div>
+</div>
+<section style="padding:2.5rem 0;">
+  <div class="section-container">
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:2.5rem;align-items:start;">
+
+      <!-- KONTEN UTAMA -->
+      <div>
+        {% if event.image %}
+          <img src="{{ event.image.url }}" style="width:100%;border-radius:var(--r-lg);max-height:380px;object-fit:cover;margin-bottom:1.5rem;display:block;">
+        {% else %}
+          <div style="width:100%;height:220px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--lavender-light),var(--pink-light));display:flex;align-items:center;justify-content:center;font-size:5rem;margin-bottom:1.5rem;">{{ event.category.icon|default:'🌱' }}</div>
+        {% endif %}
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.875rem;">
+          <span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span>
+          {% if event.category %}<span class="badge" style="background:var(--lavender-light);color:var(--lavender);">{{ event.category.icon }} {{ event.category.name }}</span>{% endif %}
+          {% if event.is_featured %}<span class="badge" style="background:var(--yellow-light);color:#966C00;">⭐ Unggulan</span>{% endif %}
+        </div>
+
+        <h1 style="font-family:'Lora',serif;font-size:1.875rem;font-weight:600;color:var(--dark);margin-bottom:0.5rem;line-height:1.3;">{{ event.title }}</h1>
+        <p style="color:var(--lavender);font-weight:700;font-size:0.975rem;margin-bottom:1.5rem;">🏢 {{ event.organization.name }}</p>
+
+        <div class="form-card" style="margin-bottom:1.25rem;">
+          <div class="form-card-title">📋 Deskripsi Event</div>
+          <p style="color:var(--gray-600);line-height:1.85;white-space:pre-line;font-size:0.925rem;">{{ event.description }}</p>
+        </div>
+
+        {% if event.requirements %}
+        <div class="form-card" style="margin-bottom:1.25rem;">
+          <div class="form-card-title">✅ Persyaratan</div>
+          <p style="color:var(--gray-600);line-height:1.85;white-space:pre-line;font-size:0.925rem;">{{ event.requirements }}</p>
+        </div>
+        {% endif %}
+
+        {% if event.benefits %}
+        <div class="form-card" style="margin-bottom:1.25rem;">
+          <div class="form-card-title">🎁 Keuntungan Bergabung</div>
+          <p style="color:var(--gray-600);line-height:1.85;white-space:pre-line;font-size:0.925rem;">{{ event.benefits }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Info Organisasi -->
+        <div class="form-card">
+          <div class="form-card-title">🏢 Tentang Penyelenggara</div>
+          <div style="display:flex;align-items:center;gap:0.875rem;margin-bottom:0.875rem;">
+            {% if event.organization.logo %}
+              <img src="{{ event.organization.logo.url }}" style="width:52px;height:52px;border-radius:var(--r-md);object-fit:cover;">
+            {% else %}
+              <div style="width:52px;height:52px;border-radius:var(--r-md);background:var(--lavender-light);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🏢</div>
+            {% endif %}
+            <div>
+              <p style="font-weight:700;font-size:0.975rem;margin-bottom:0.2rem;">{{ event.organization.name }}</p>
+              {% if event.organization.is_verified %}<span class="badge badge-verified">✅ Terverifikasi</span>{% endif %}
+            </div>
+          </div>
+          <p style="font-size:0.875rem;color:var(--gray-600);line-height:1.7;margin-bottom:0.75rem;">{{ event.organization.description|truncatewords:35 }}</p>
+          {% if event.organization.website %}
+            <a href="{{ event.organization.website }}" target="_blank" style="font-size:0.875rem;color:var(--lavender);font-weight:700;text-decoration:none;">🌐 Kunjungi Website →</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div style="position:sticky;top:80px;">
+        <div class="form-card" style="margin-bottom:1rem;">
+          <div class="form-card-title">📌 Informasi Event</div>
+          <div style="display:flex;flex-direction:column;gap:0.875rem;">
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <span style="font-size:1.1rem;flex-shrink:0;">📍</span>
+              <div><p style="font-size:0.72rem;color:var(--gray-600);font-weight:700;text-transform:uppercase;margin-bottom:0.15rem;">Lokasi</p><p style="font-weight:600;font-size:0.9rem;">{{ event.location }}</p></div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <span style="font-size:1.1rem;flex-shrink:0;">📅</span>
+              <div><p style="font-size:0.72rem;color:var(--gray-600);font-weight:700;text-transform:uppercase;margin-bottom:0.15rem;">Tanggal</p><p style="font-weight:600;font-size:0.9rem;">{{ event.start_date|date:"d M Y" }} – {{ event.end_date|date:"d M Y" }}</p></div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <span style="font-size:1.1rem;flex-shrink:0;">⏰</span>
+              <div><p style="font-size:0.72rem;color:var(--gray-600);font-weight:700;text-transform:uppercase;margin-bottom:0.15rem;">Batas Pendaftaran</p><p style="font-weight:600;font-size:0.9rem;">{{ event.registration_deadline|date:"d M Y, H:i" }}</p></div>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+              <span style="font-size:1.1rem;flex-shrink:0;">👥</span>
+              <div style="flex:1;">
+                <p style="font-size:0.72rem;color:var(--gray-600);font-weight:700;text-transform:uppercase;margin-bottom:0.15rem;">Relawan</p>
+                <p style="font-weight:600;font-size:0.9rem;margin-bottom:0.3rem;">{{ event.registered_count }}/{{ event.max_volunteers }} terdaftar</p>
+                <div class="progress-bar"><div class="progress-fill" style="width:{% widthratio event.registered_count event.max_volunteers 100 %}%"></div></div>
+                {% if event.slots_left > 0 %}<p style="font-size:0.78rem;color:var(--mint);font-weight:700;margin-top:0.3rem;">✅ {{ event.slots_left }} slot tersisa</p>
+                {% else %}<p style="font-size:0.78rem;color:var(--pink);font-weight:700;margin-top:0.3rem;">❌ Slot penuh</p>{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--gray-200);margin:1.25rem 0;">
+
+          {% if user.is_authenticated %}
+            {% if user.is_staff %}
+              <a href="{% url 'admin_events' %}" class="btn-add-main" style="width:100%;justify-content:center;">🔧 Kelola di Admin</a>
+            {% elif user.profile.role == 'organizer' %}
+              <div class="alert alert-info">Penyelenggara tidak dapat mendaftar sebagai relawan.</div>
+            {% elif user_reg %}
+              <div class="alert alert-{% if user_reg.status == 'approved' %}success{% elif user_reg.status == 'rejected' %}error{% else %}info{% endif %}">
+                <div><strong>Status Pendaftaranmu:</strong><br>
+                {% if user_reg.status == 'pending' %}⏳ Menunggu konfirmasi penyelenggara
+                {% elif user_reg.status == 'approved' %}🎉 Selamat, kamu diterima!
+                {% elif user_reg.status == 'rejected' %}😔 Maaf, kamu tidak diterima
+                {% else %}🚫 Pendaftaran dibatalkan{% endif %}</div>
+              </div>
+              {% if user_reg.status == 'pending' %}
+              <a href="{% url 'volunteer_cancel' user_reg.pk %}" class="btn-add-main" style="background:var(--pink);width:100%;justify-content:center;margin-top:0.5rem;" onclick="return confirm('Batalkan pendaftaran?')">Batalkan Pendaftaran</a>
+              {% endif %}
+            {% elif event.is_registration_open %}
+              <a href="{% url 'event_apply' event.pk %}" class="btn-add-main" style="width:100%;justify-content:center;">Daftar Jadi Relawan</a>
+            {% else %}
+              <button disabled class="btn-add-main" style="width:100%;justify-content:center;opacity:0.5;cursor:not-allowed;">Pendaftaran Ditutup</button>
+            {% endif %}
+          {% else %}
+            <p style="text-align:center;font-size:0.875rem;color:var(--gray-600);margin-bottom:0.875rem;">Masuk untuk mendaftar sebagai relawan</p>
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn-add-main" style="width:100%;justify-content:center;">Masuk Sekarang</a>
+          {% endif %}
+
+          {% if user.is_authenticated and user.profile.role == 'volunteer' %}
+          <form method="post" action="{% url 'toggle_save_event' event.pk %}" style="margin-top:0.5rem;">
+            {% csrf_token %}
+            <button type="submit" style="width:100%;background:{% if is_saved %}var(--pink-light){% else %}var(--gray-100){% endif %};color:{% if is_saved %}var(--pink){% else %}var(--gray-600){% endif %};border:1.5px solid {% if is_saved %}var(--pink){% else %}var(--gray-200){% endif %};border-radius:var(--r-full);padding:0.5rem;font-weight:700;font-size:0.85rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all 0.2s;">
+              {% if is_saved %}❤️ Tersimpan{% else %}🤍 Simpan Event{% endif %}
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

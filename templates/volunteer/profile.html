@@ -1,0 +1,47 @@
+{% extends 'volunteer/base.html' %}
+{% block title %}Profil Saya{% endblock %}
+{% block page_title %}Profil Saya{% endblock %}
+{% block page_subtitle %}Kelola informasi akun kamu{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;">
+  <div class="form-card">
+    <div class="form-card-title">✏️ Edit Profil</div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.875rem;">
+        <div class="form-group"><label class="form-label">Nama Depan</label><input type="text" name="first_name" value="{{ user.first_name }}" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Nama Belakang</label><input type="text" name="last_name" value="{{ user.last_name }}" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" value="{{ user.email }}" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Nomor HP</label><input type="text" name="phone" value="{{ profile.phone }}" class="form-input" placeholder="08xxxxxxxxxx"></div>
+        <div class="form-group"><label class="form-label">Kota</label><input type="text" name="city" value="{{ profile.city }}" class="form-input" placeholder="Kota tinggal"></div>
+        <div class="form-group"><label class="form-label">Foto Profil</label><input type="file" name="avatar" class="form-input" accept="image/*"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Keahlian / Skill</label><input type="text" name="skills" value="{{ profile.skills }}" class="form-input" placeholder="Contoh: mengajar, desain grafis, coding"></div>
+      <div class="form-group" style="margin-bottom:1.5rem;"><label class="form-label">Bio</label><textarea name="bio" class="form-input" rows="3" placeholder="Ceritakan sedikit tentang dirimu...">{{ profile.bio }}</textarea></div>
+      <button type="submit" class="btn-add-main" style="font-size:0.95rem;padding:0.65rem 1.75rem;">💾 Simpan Perubahan</button>
+    </form>
+  </div>
+  <div>
+    <div class="form-card">
+      <div style="text-align:center;margin-bottom:1.25rem;">
+        {% if profile.avatar %}
+          <img src="{{ profile.avatar.url }}" class="profile-avatar-lg" style="margin:0 auto 0.75rem;width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;">
+        {% else %}
+          <div class="profile-avatar-lg" style="margin:0 auto 0.75rem;">{{ user.first_name|first|default:user.username|first|upper }}</div>
+        {% endif %}
+        <div style="font-weight:700;font-size:0.975rem;">{{ user.get_full_name|default:user.username }}</div>
+        <div style="font-size:0.78rem;color:var(--gray-600);margin-bottom:0.4rem;">@{{ user.username }}</div>
+        <span class="badge badge-approved">🙋 Relawan</span>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--gray-200);margin:1rem 0;">
+      <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.875rem;">
+        <div><span style="color:var(--gray-600);">Email:</span> <strong>{{ user.email }}</strong></div>
+        {% if profile.phone %}<div><span style="color:var(--gray-600);">HP:</span> <strong>{{ profile.phone }}</strong></div>{% endif %}
+        {% if profile.city %}<div><span style="color:var(--gray-600);">Kota:</span> <strong>{{ profile.city }}</strong></div>{% endif %}
+        <div><span style="color:var(--gray-600);">Bergabung:</span> <strong>{{ user.date_joined|date:"d M Y" }}</strong></div>
+        <div><span style="color:var(--gray-600);">Total Event:</span> <strong>{{ user.registrations.count }}</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

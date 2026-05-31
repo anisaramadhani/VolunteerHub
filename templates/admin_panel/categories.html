@@ -1,0 +1,39 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kategori{% endblock %}
+{% block page_title %}Kelola Kategori{% endblock %}
+{% block page_subtitle %}Tambah dan hapus kategori event{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:340px 1fr;gap:1.5rem;">
+  <div class="form-card">
+    <div class="form-card-title">➕ Tambah Kategori</div>
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="action" value="create">
+      <div class="form-group"><label class="form-label">Ikon (Emoji) *</label><input type="text" name="icon" required class="form-input" placeholder="🌱" maxlength="5"></div>
+      <div class="form-group"><label class="form-label">Nama Kategori *</label><input type="text" name="name" required class="form-input" placeholder="Contoh: Lingkungan"></div>
+      <div class="form-group" style="margin-bottom:1.25rem;"><label class="form-label">Deskripsi</label><textarea name="description" class="form-input" rows="2" placeholder="Deskripsi singkat..."></textarea></div>
+      <button type="submit" class="btn-add-main" style="width:100%;justify-content:center;">✅ Tambah Kategori</button>
+    </form>
+  </div>
+  <div class="table-card">
+    <div class="table-card-header"><span class="table-card-title">🏷️ Daftar Kategori ({{ categories.count }})</span></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Ikon</th><th>Nama</th><th>Deskripsi</th><th>Jumlah Event</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% for cat in categories %}
+          <tr>
+            <td style="font-size:1.5rem;">{{ cat.icon }}</td>
+            <td style="font-weight:700;font-size:0.9rem;">{{ cat.name }}</td>
+            <td style="font-size:0.82rem;color:var(--gray-600);">{{ cat.description|truncatechars:40|default:'-' }}</td>
+            <td style="font-weight:700;">{{ cat.events.count }}</td>
+            <td><a href="{% url 'admin_cat_delete' cat.pk %}" class="btn-action btn-delete" onclick="return confirm('Hapus kategori {{ cat.name }}?')">Hapus</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray-600);">Belum ada kategori</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

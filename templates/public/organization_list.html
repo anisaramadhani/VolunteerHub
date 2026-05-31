@@ -1,0 +1,39 @@
+{% extends 'public/base.html' %}
+{% block title %}Organisasi{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--mint-light),var(--lavender-light));padding:3rem 0 2rem;">
+  <div class="section-container">
+    <h1 style="font-family:'Lora',serif;font-size:2rem;font-weight:600;color:var(--dark);margin-bottom:0.4rem;">Organisasi Mitra</h1>
+    <p style="color:var(--gray-600);">Organisasi sosial yang tergabung di VolunteerHub</p>
+  </div>
+</div>
+<section class="section">
+  <div class="section-container">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;">
+      {% for org in organizations %}
+      <div class="form-card" style="transition:all 0.25s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+          {% if org.logo %}<img src="{{ org.logo.url }}" style="width:52px;height:52px;border-radius:var(--r-md);object-fit:cover;">
+          {% else %}<div style="width:52px;height:52px;border-radius:var(--r-md);background:var(--mint-light);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🏢</div>{% endif %}
+          <div>
+            <p style="font-weight:700;font-size:0.975rem;margin-bottom:0.2rem;">{{ org.name }}</p>
+            <span class="badge badge-verified">✅ Terverifikasi</span>
+          </div>
+        </div>
+        <p style="font-size:0.875rem;color:var(--gray-600);line-height:1.7;margin-bottom:0.875rem;">{{ org.description|truncatewords:25 }}</p>
+        <div style="font-size:0.8rem;color:var(--gray-600);display:flex;flex-direction:column;gap:0.2rem;">
+          <span>📧 {{ org.email }}</span>
+          {% if org.phone %}<span>📱 {{ org.phone }}</span>{% endif %}
+        </div>
+        <div style="margin-top:1rem;padding-top:0.875rem;border-top:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.8rem;color:var(--lavender);font-weight:700;">📌 {{ org.events.count }} event</span>
+          {% if org.website %}<a href="{{ org.website }}" target="_blank" style="font-size:0.8rem;color:var(--lavender);font-weight:700;text-decoration:none;">Website →</a>{% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--gray-600);">Belum ada organisasi terdaftar.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

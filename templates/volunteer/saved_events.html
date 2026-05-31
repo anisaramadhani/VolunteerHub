@@ -1,0 +1,33 @@
+{% extends 'volunteer/base.html' %}
+{% block title %}Event Tersimpan{% endblock %}
+{% block page_title %}Event Tersimpan{% endblock %}
+{% block page_subtitle %}Event yang kamu simpan{% endblock %}
+{% block content %}
+<div class="event-grid">
+  {% for saved in saved_events %}
+  <div class="event-card">
+    <div class="event-card-thumb">
+      {% if saved.event.image %}<img src="{{ saved.event.image.url }}" alt="{{ saved.event.title }}">{% else %}{{ saved.event.category.icon|default:'🌱' }}{% endif %}
+    </div>
+    <div class="event-card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+        <span class="badge badge-{{ saved.event.status }}">{{ saved.event.get_status_display }}</span>
+        <form method="post" action="{% url 'toggle_save_event' saved.event.pk %}" style="display:inline;">{% csrf_token %}
+          <button type="submit" style="background:none;border:none;cursor:pointer;color:var(--pink);font-size:1rem;" title="Hapus dari tersimpan">❤️</button>
+        </form>
+      </div>
+      <div class="event-card-title">{{ saved.event.title }}</div>
+      <div class="event-card-org">🏢 {{ saved.event.organization.name }}</div>
+      <div class="event-card-meta">📍 {{ saved.event.location }}</div>
+      <div class="event-card-meta">📅 {{ saved.event.start_date|date:"d M Y" }}</div>
+      <div class="event-card-footer">
+        <span style="font-size:0.75rem;color:var(--gray-400);">Disimpan {{ saved.saved_at|date:"d M" }}</span>
+        <a href="{% url 'event_detail' saved.event.pk %}" class="btn-card-detail">Lihat Detail</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div style="grid-column:1/-1;"><div class="empty-state form-card"><div class="empty-icon">❤️</div><div class="empty-title">Belum ada event tersimpan</div><div class="empty-desc">Simpan event yang kamu minati agar mudah ditemukan.</div><a href="{% url 'event_list' %}" class="btn-add-main">Jelajahi Event</a></div></div>
+  {% endfor %}
+</div>
+{% endblock %}
